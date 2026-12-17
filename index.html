@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>if (location.protocol === 'file:') location.replace('./Cloudbreak.html');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>云隙 · 云层渲染实验</title>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<style>
+  html,body,#canvas { margin:0; width:100%; height:100%; display:block; overflow:hidden; background:#0d2031; touch-action:none }
+  #canvas { outline:none }
+  #loading { position:fixed; inset:0; display:grid; place-items:center; color:#effaff;
+    font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif; text-align:center;
+    background:radial-gradient(ellipse at 50% 120%, #498ca7 0, #1a4059 47%, #0e263c 82%); }
+  main { width:min(80vw,370px) }
+  h1 { font-size:clamp(32px,7vw,48px); letter-spacing:.26em; margin:0 0 0 .26em; font-weight:500 }
+  small { color:#a4dcd8; font-weight:600; letter-spacing:.24em }
+  svg { display:block; margin:0 auto 10px; filter:drop-shadow(0 4px 18px #ffdaa259) }
+  .track { height:3px; border-radius:2px; background:#ffffff24; overflow:hidden; margin:38px 0 12px }
+  #meter { background:#ffdf9a; width:3%; height:100%; transition:width .15s ease }
+  #message { margin:0; font-size:14px; color:#dbecf2; overflow-wrap:anywhere }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="云隙实时渲染。A 切换版本，P 暂停，H 隐藏或恢复界面，R 重置。"></canvas>
+<div id="loading" role="status">
+  <main>
+    <svg width="78" height="64" viewBox="0 0 128 104" fill="#ffe3a9" aria-hidden="true">
+      <path d="M12 52Q48 49 64 73Q80 49 116 52Q78 64 64 99Q50 64 12 52M64 12Q65 39 84 41Q65 42 64 63Q63 42 44 41Q63 39 64 12"/>
+    </svg>
+    <h1>云隙</h1><small>FRAME 4411</small>
+    <div class="track"><div id="meter"></div></div>
+    <p id="message">正在加载云层与光照数据…</p>
+    <noscript>请启用 JavaScript 后重新加载。</noscript>
+  </main>
+</div>
+<script src="index.js"></script>
+<script>
+(async () => {
+  const message = document.getElementById('message');
+  try {
+    const missing = Engine.getMissingFeatures({threads:false});
+    if (missing.length) throw new Error('请启用浏览器硬件加速，并确认支持 ' + missing.join('、'));
+    const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6007628,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+    await engine.startGame({
+      onProgress(current,total) {
+        if (!total) return;
+        const progress = Math.min(100,Math.floor(100*current/total));
+        document.getElementById('meter').style.width = progress+'%';
+        message.textContent = progress<100 ? '正在加载云层与光照数据　'+progress+'%' : '正在准备首帧…';
+      }
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.getElementById('loading').remove();
+      document.getElementById('canvas').focus();
+    }));
+  } catch (error) {
+    console.error(error);
+    message.textContent = '加载失败　' + error.message;
+  }
+})();
+</script>
+</body>
+</html>
+
